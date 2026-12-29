@@ -1,4 +1,5 @@
 import { crearFlor } from './flor.js';
+import { t, lang, fijar, registrar, reescribir, cajas } from './idioma.js';
 
 const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const quieto = matchMedia('(prefers-reduced-motion: reduce)'), angosto = matchMedia('(max-width: 800px)');
@@ -14,7 +15,9 @@ const PLANES = [
   { n: 'Florecer', p: 180000, q: consol, c: [6, 3, 3], an: true, x: ['Flexibilidad de formatos', 'Planificación de contenido'] },
   { n: 'Raíz', p: 200000, q: 'Gestión integral del ecosistema digital.', c: [8, 4, 3], an: true, x: ['Calendario de contenidos', 'Dirección creativa'] },
 ];
-const pesos = (n) => '$' + String(n).replace(/\B(?=(\d{3})+$)/g, '.');
+const pesos = (n) => '$' + String(n).replace(/\B(?=(\d{3})+$)/g, lang === 'en' ? ',' : '.');
+const nombrePlan = (x) => (lang === 'en' ? `${t(x.n)} plan` : `Plan ${x.n}`), alMes = (x) => `${nombrePlan(x)}, ${pesos(x.p)} ${t('por mes')}`;
+registrar();
 
 /* ---------- Estados de la planta ---------- */
 const E = (h, leaf, fs, open, color, root) => ({ h, leaf, fs, open, color, root });
@@ -52,12 +55,14 @@ function claves() {
 }
 
 /* ---------- Letras ---------- */
-$$('[data-letras]').forEach((el) => {
-  const t = el.textContent; if (el.tagName === 'H2') el.setAttribute('aria-label', t);
-  el.innerHTML = t.split(' ').map((w) => `<span style="white-space:nowrap">${[...w].map((c) => `<span class="l" aria-hidden="true"><i>${c}</i></span>`).join('')}</span>`).join(' ');
+const titulares = $$('[data-letras]').map((el) => [el, el.textContent]);
+function armarLetras(el, txt) {
+  if (el.tagName === 'H2') el.setAttribute('aria-label', txt);
+  el.innerHTML = txt.split(' ').map((w) => `<span style="white-space:nowrap">${[...w].map((c) => `<span class="l" aria-hidden="true"><i>${c}</i></span>`).join('')}</span>`).join(' ');
   el.querySelectorAll('i').forEach((i, n) => i.style.setProperty('--i', n));
   if (el.closest('.planes, .servicios')) el.style.whiteSpace = 'normal';
-});
+}
+titulares.forEach(([el, es]) => armarLetras(el, t(es)));
 const mira = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('ver', e.isIntersecting || quieto.matches)), { rootMargin: '0px 0px -10%' });
 $$('h2[data-letras]').forEach((e) => { e.classList.toggle('ver', quieto.matches); mira.observe(e); });
 
@@ -81,24 +86,27 @@ const rango = $('#etapa'), digitos = [];
 {
   const p = $('#precio');
   for (const c of '$000.000') {
-    if (c !== '0') { p.append(c); continue; }
+    if (c !== '0') { const s = document.createElement('span'); s.textContent = c; if (c === '.') s.id = 'miles'; p.append(s); continue; }
     const d = document.createElement('span'), s = document.createElement('span'); d.className = 'dig'; s.innerHTML = [...'0123456789'].map((x) => `<i>${x}</i>`).join(''); d.append(s); p.append(d); digitos.push(s);
   }
   $('#piezas').innerHTML = [['post', 8], ['hist', 4], ['reel', 3]].map(([k, n]) => `<div class="grupo"><div>${Array.from({ length: n }, (_, i) => `<span class="pz ${k}" style="--i:${i}"></span>`).join('')}</div><p></p></div>`).join('');
-  $('#topes').innerHTML = PLANES.map((x, i) => `<button type="button" data-i="${i}">${x.n}</button>`).join('');
-  $('#tabla').innerHTML = PLANES.map((x) => `<tr><th scope="row">${x.n}</th>${x.c.map((v) => `<td>${v}</td>`).join('')}<td>Sí</td><td>${x.an ? 'Sí' : 'No'}</td><td>${pesos(x.p)}</td></tr>`).join('');
+}
+function pintarTabla() {
+  $('#miles').textContent = lang === 'en' ? ',' : '.';
+  $('#topes').innerHTML = PLANES.map((x, i) => `<button type="button" data-i="${i}">${t(x.n)}</button>`).join('');
+  $('#tabla').innerHTML = PLANES.map((x) => `<tr><th scope="row">${t(x.n)}</th>${x.c.map((v) => `<td>${v}</td>`).join('')}<td>${t('Sí')}</td><td>${t(x.an ? 'Sí' : 'No')}</td><td>${pesos(x.p)}</td></tr>`).join('');
 }
 let plan = -1;
 function pintarPlan() {
   $('.regla').style.setProperty('--p', `calc(20px + (100% - 40px) * ${etapa / 4})`);
   const i = Math.round(etapa); if (i === plan) return; plan = i;
-  const x = PLANES[i]; rodar($('#nombre'), x.n); $('#quien').textContent = x.q; $('#precioTxt').textContent = `Plan ${x.n}, ${pesos(x.p)} por mes`;
+  const x = PLANES[i]; rodar($('#nombre'), lang === 'en' ? nombrePlan(x) : x.n); $('#quien').textContent = t(x.q); $('#precioTxt').textContent = alMes(x);
   [...String(x.p)].forEach((d, k) => (digitos[k].style.transform = `translateY(${-d * 10}%)`));
-  $$('.grupo').forEach((g, k) => { g.querySelectorAll('.pz').forEach((z, n) => z.classList.toggle('si', n < x.c[k])); g.lastElementChild.textContent = x.c[k] + ' ' + (k === 0 ? 'publicaciones' : k === 1 ? 'historias' : x.c[k] === 1 ? 'reel' : 'reels'); });
-  $('#incluye').innerHTML = `<li class="solo-lector">${$$('.grupo p').map((e) => e.textContent).join(', ')}</li><li>Posicionamiento en Meta Ads</li><li class="${x.an ? '' : 'no'}">${x.an ? 'Análisis y optimización' : 'Sin análisis de resultados'}</li>` + x.x.map((t) => `<li>${t}</li>`).join('');
+  $$('.grupo').forEach((g, k) => { g.querySelectorAll('.pz').forEach((z, n) => z.classList.toggle('si', n < x.c[k])); g.lastElementChild.textContent = x.c[k] + ' ' + t(k === 0 ? 'publicaciones' : k === 1 ? 'historias' : x.c[k] === 1 ? 'reel' : 'reels'); });
+  $('#incluye').innerHTML = `<li class="solo-lector">${$$('.grupo p').map((e) => e.textContent).join(', ')}</li><li>${t('Posicionamiento en Meta Ads')}</li><li class="${x.an ? '' : 'no'}">${t(x.an ? 'Análisis y optimización' : 'Sin análisis de resultados')}</li>` + x.x.map((v) => `<li>${t(v)}</li>`).join('');
   $$('.topes button').forEach((b, k) => b.setAttribute('aria-pressed', k === i));
-  rango.setAttribute('aria-valuetext', `Plan ${x.n}, ${pesos(x.p)} por mes`);
-  $('#consultar').href = `mailto:${MAIL}?subject=${encodeURIComponent('Consulta por el Plan ' + x.n)}&body=${encodeURIComponent(`Hola Croma, me interesa el Plan ${x.n}. ¿Coordinamos una llamada de diagnóstico?`)}`;
+  rango.setAttribute('aria-valuetext', alMes(x));
+  $('#consultar').href = `mailto:${MAIL}?subject=${encodeURIComponent(lang === 'en' ? `About the ${nombrePlan(x)} (${x.n})` : 'Consulta por el Plan ' + x.n)}&body=${encodeURIComponent(lang === 'en' ? `Hi Croma, I'm interested in the ${nombrePlan(x)} (${x.n}). Can we schedule a consultation call?` : `Hola Croma, me interesa el Plan ${x.n}. ¿Coordinamos una llamada de diagnóstico?`)}`;
 }
 let viaje = 0;
 function irA(i) {
@@ -113,7 +121,7 @@ rango.addEventListener('keydown', (e) => {
   if (d === undefined && f === undefined) return; e.preventDefault(); irA(f ?? lim(plan + d, 0, 4));
 });
 $('#topes').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) irA(+b.dataset.i); });
-pintarPlan();
+pintarTabla(); pintarPlan();
 
 /* ---------- Servicios: un anillo que gira alrededor de la flor ---------- */
 const SERV = [
@@ -137,7 +145,7 @@ let giro = -2, giroMeta = 0, elegido = -1, arrastre = null, pausa = 0, ultimoAva
 const vuelta = (n) => ((n % NS) + NS) % NS;
 function mostrarServicio() {
   const i = vuelta(Math.round(giroMeta)); if (i === elegido) return; elegido = i;
-  rodar($('#servNombre'), SERV[i][1]); $('#servTexto').textContent = SERV[i][2];
+  rodar($('#servNombre'), SERV[i][1]); $('#servTexto').textContent = t(SERV[i][2]);
   logos.forEach((l, k) => { l.classList.toggle('elegido', k === i); l.setAttribute('aria-pressed', k === i); });
 }
 const tocar = () => { pausa = performance.now() + 9000; };
@@ -184,18 +192,45 @@ mostrarServicio();
 /* ---------- Mensaje de contacto ---------- */
 const PAL = { a: ['una tienda', 'un café', 'un estudio', 'una marca nueva'], b: ['vender más', 'que me conozcan', 'verme mejor', 'que vuelvan'] }, idx = { a: 0, b: 0 };
 function mensaje() {
-  $$('.palabra').forEach((b) => { const s = b.dataset.slot, t = PAL[s][idx[s]]; rodar(b, t); b.setAttribute('aria-label', t + ', cambiar'); });
-  const f = `tengo ${PAL.a[idx.a]} y quiero ${PAL.b[idx.b]}`;
-  $('#enviar').href = `mailto:${MAIL}?subject=${encodeURIComponent('Diagnóstico gratuito')}&body=${encodeURIComponent(`Hola Croma, ${f}. ¿Coordinamos una llamada?`)}`;
+  $$('.palabra').forEach((b) => { const s = b.dataset.slot, p = t(PAL[s][idx[s]]); rodar(b, p); b.setAttribute('aria-label', `${p}, ${t('cambiar')}`); });
+  const a = t(PAL.a[idx.a]), b = t(PAL.b[idx.b]), en = lang === 'en';
+  $('#enviar').href = `mailto:${MAIL}?subject=${encodeURIComponent(en ? 'Free consultation' : 'Diagnóstico gratuito')}&body=${encodeURIComponent(en ? `Hi Croma, I have ${a} and I want ${b}. Can we schedule a call?` : `Hola Croma, tengo ${a} y quiero ${b}. ¿Coordinamos una llamada?`)}`;
 }
 $$('.palabra').forEach((b) => b.addEventListener('click', () => { const s = b.dataset.slot; idx[s] = (idx[s] + 1) % PAL[s].length; mensaje(); }));
 mensaje();
 
 /* ---------- Menú: una sola guía que se desliza ---------- */
 const guia = $('.guia'), enlaces = $$('.riel a'); let activo = null;
-function guiar(a) { enlaces.forEach((e) => e.classList.toggle('on', e === a)); guia.style.opacity = a ? 1 : 0; if (a) { guia.style.width = a.offsetWidth + 'px'; guia.style.transform = `translateX(${a.offsetLeft}px)`; } }
+function guiar(a) { enlaces.forEach((e) => e.classList.toggle('on', e === a)); guia.style.opacity = a && a.offsetWidth ? 1 : 0; if (a) { guia.style.width = a.offsetWidth + 'px'; guia.style.transform = `translateX(${a.offsetLeft}px)`; } }
 enlaces.forEach((a) => { a.addEventListener('pointerenter', () => guiar(a)); a.addEventListener('focus', () => guiar(a)); });
 $('.riel').addEventListener('pointerleave', () => guiar(activo));
+
+/* ---------- Idioma: las letras salen, la flor se cierra, y todo vuelve a abrirse traducido ---------- */
+const CIERRE = 1250; let cambios = 0, cambioT0 = -1e9, turno = 0;
+const botones = $$('.idioma button'), gota = $('.gota');
+const marcarIdioma = () => { botones.forEach((b) => b.setAttribute('aria-pressed', b.lang === lang)); $('.idioma').dataset.l = lang; };
+const visibles = () => [...cajas(), ...$$('#quien, #servTexto, .grupo p, #incluye li, .topes button, #tabla td, #tabla th')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < innerHeight; });
+function traducir() {
+  reescribir(); titulares.forEach(([el, es]) => armarLetras(el, t(es)));
+  pintarTabla(); plan = -1; pintarPlan(); elegido = -1; mostrarServicio(); mensaje(); medir(); if (activo) guiar(activo);
+}
+function cambiarIdioma(l) {
+  if (l === lang) return; const yo = ++turno; fijar(l); marcarIdioma();
+  if (quieto.matches) { traducir(); return; }
+  gota.animate([{ transform: `translateX(${l === 'en' ? 0 : 38}px)`, width: '38px' }, { transform: 'translateX(0)', width: '76px', offset: .42 }, { transform: `translateX(${l === 'en' ? 38 : 0}px)`, width: '38px' }], { duration: 460, easing: 'cubic-bezier(.22,.8,.2,1)' });
+  cambios++; cambioT0 = performance.now();
+  const enPantalla = titulares.map(([el]) => el).filter((el) => el.classList.contains('ver')); enPantalla.forEach((el) => el.classList.add('sale'));
+  const salen = visibles().map((e, i) => e.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-.45em)' }], { duration: 220, delay: Math.min(i * 8, 120), easing: 'ease-in', fill: 'forwards' }));
+  setTimeout(() => {
+    salen.forEach((a) => a.cancel()); if (yo !== turno) return;
+    $$('.sale').forEach((el) => el.classList.remove('sale', 'ver')); const anchos = $$('.boton').map((b) => [b, b.offsetWidth]);
+    traducir(); void document.body.offsetWidth; enPantalla.forEach((el) => el.classList.add('ver'));
+    anchos.forEach(([b, de]) => { const a = b.offsetWidth; if (a !== de) b.animate([{ width: de + 'px' }, { width: a + 'px' }], { duration: 380, easing: 'cubic-bezier(.22,.8,.2,1)' }); });
+    visibles().forEach((e, i) => e.animate([{ opacity: 0, transform: 'translateY(.6em)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: Math.min(i * 16, 260), easing: 'cubic-bezier(.22,.8,.2,1)', fill: 'backwards' }));
+  }, 380);
+}
+botones.forEach((b) => b.addEventListener('click', () => cambiarIdioma(b.lang)));
+marcarIdioma();
 
 /* ---------- Película: el scroll es la línea de tiempo ---------- */
 const VINO = [.439, .129, .224], ROSA = [1, .871, .949], TINTA = [1, .835, .9];
@@ -211,9 +246,10 @@ let render = null; try { render = crearFlor($('#escena')); } catch (e) { console
 let q = posicion(), px = 0, pz = 9, tx = 0, tz = 9, mx = 0, my = 0, gx = 0, gy = 0, antes = 0, ini = 0, tema = '';
 addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; gx = e.clientX / innerWidth * 2 - 1; gy = e.clientY / innerHeight * 2 - 1; tx = gx * 4.4; tz = mezcla(-5, 2.6, lim((gy + .1) / 1.1)); }, { passive: true });
 const textos = $$('.txt'), pal = $$('.hero .l2 b'), raiz = document.documentElement.style;
+if (lang === 'en') traducir();
 function cuadro(ahora) {
   if (!ini) ini = ahora; const dt = Math.min(64, ahora - antes || 16); antes = ahora;
-  const calma = quieto.matches, s = calma ? 1 : 1 - Math.exp(-dt / 130), t = calma ? 0 : ahora / 1000;
+  const calma = quieto.matches, s = calma ? 1 : 1 - Math.exp(-dt / 130), seg = calma ? 0 : ahora / 1000;
   q += (posicion() - q) * s; etapaVista += (etapa - etapaVista) * (calma ? 1 : 1 - Math.exp(-dt / 150));
   px += (tx - px) * s * .6; pz += (tz - pz) * s * .6; mx += (gx - mx) * s * .5; my += (gy - my) * s * .5;
   const K = claves(), i = Math.min(7, Math.floor(q)), f = suave((q - i - .1) / .8), e = mezclar(K[i], K[i + 1], f);
@@ -222,14 +258,16 @@ function cuadro(ahora) {
   // Apertura: las palabras se separan y la planta crece en el hueco.
   const a = calma ? 1 : suave((ahora - ini - 350) / 2300), hero = lim(1 - q * 1.6);
   if (q < 1) { e.h *= mezcla(.12, 1, a); e.fs *= suave(a * 1.4 - .3); e.open *= suave(a * 1.8 - .8); e.leaf *= a; }
-  if (hero > 0) { const g = (angosto.matches ? .1 : .19) * innerWidth * suave(a * 1.3) * mezcla(1.5, 1, hero); pal[0].style.transform = `translate(${-g * (angosto.matches ? 1 : .8)}px,${-q * 40}vh)`; pal[1].style.transform = `translate(${g * (angosto.matches ? 1 : 1.3)}px,${-q * 40}vh)`; }
+  if (hero > 0) { const en = lang === 'en', g = (angosto.matches ? (en ? .05 : .1) : en ? .17 : .19) * innerWidth * suave(a * 1.3) * mezcla(1.5, 1, hero); pal[0].style.transform = `translate(${-g * (angosto.matches || en ? 1 : .8)}px,${-q * 40}vh)`; pal[1].style.transform = `translate(${g * (angosto.matches || en ? 1 : 1.3)}px,${-q * 40}vh)`; }
   textos.forEach((el, j) => (el.style.opacity = calma ? 1 : lim(1 - (Math.abs(q - j - 1) - .3) / .2)));
   const n = suave((e.noche - .32) / .36);
   const base = VINO.map((v, k) => mezcla(ROSA[k], v, n)); e.base = base; e.ink = TINTA.map((v, k) => mezcla(VINO[k], v, n));
   raiz.setProperty('--fondo', `rgb(${base.map((v) => Math.round(v * 255)).join(' ')})`);
   const nt = n > .5 ? '#fff' : '#702139'; if (nt !== tema) { tema = nt; raiz.setProperty('--tinta', nt); }
-  e.px = px; e.pz = pz; e.spin = calma ? .4 : t * .06 + q * .9; e.yaw += mx * .16 * (i === 5 || i === 4 ? 1 - f * .8 : 1); e.pitch += -my * .05 + .02;
-  if (render) render(e, t);
+  e.px = px; e.pz = pz; e.spin = calma ? .4 : seg * .06 + q * .9;
+  const c = lim((ahora - cambioT0) / CIERRE); if (cambios) { e.spin += 1.05 * (cambios - 1 + suave(c)); e.open *= 1 - .8 * Math.sin(Math.PI * c); }
+  e.yaw += mx * .16 * (i === 5 || i === 4 ? 1 - f * .8 : 1); e.pitch += -my * .05 + .02;
+  if (render) render(e, seg);
   moverAnillo(ahora, s, calma);
   const o = q < .6 ? null : q < 5.4 ? enlaces[0] : q < 6.5 ? enlaces[1] : q < 7.5 ? enlaces[2] : enlaces[3]; if (o !== activo) { activo = o; if (!$('.riel:hover')) guiar(o); }
   requestAnimationFrame(cuadro);
