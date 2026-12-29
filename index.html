@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Croma Marketing · Hacemos florecer tu marca</title>
+<meta name="description" content="Estrategia, contenido y diseño. Acompañamos el crecimiento orgánico de tu marca desde sus primeras raíces hasta su máxima floración.">
+<meta name="theme-color" content="#702139">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alike&family=Federo&display=swap">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<a class="saltar" href="#planes">Ir a los planes</a>
+<canvas id="escena" aria-hidden="true"></canvas>
+
+<header class="barra">
+  <a class="marca" href="#inicio" aria-label="Croma Marketing, inicio"><span role="img" aria-label="Croma"></span></a>
+  <nav class="riel" aria-label="Secciones"><i class="guia" aria-hidden="true"></i><a href="#metodo">Método</a><a href="#planes">Planes</a><a href="#contacto">Contacto</a></nav>
+</header>
+
+<main>
+  <section id="inicio" class="esc hero" data-k="0">
+    <h1 aria-label="Hacemos florecer tu marca"><span class="l1" aria-hidden="true"><b data-letras>Hacemos</b> <b data-letras>florecer</b></span><span class="l2" aria-hidden="true"><b data-letras>tu</b><b data-letras>marca</b></span></h1>
+    <div class="pie"><p>Acompañamos el crecimiento orgánico de tu marca desde sus primeras raíces hasta su máxima floración.</p><a class="boton claro" href="#contacto">Pedir diagnóstico gratuito</a></div>
+  </section>
+
+  <div id="metodo">
+    <section class="esc paso der" data-k="1"><div class="fijo"><div class="txt"><span class="chapa">Diagnóstico</span><h2 data-letras>Escuchamos</h2><p>Una reunión inicial para entender la esencia y las metas de tu negocio.</p></div></div></section>
+    <section class="esc paso izq" data-k="2"><div class="fijo"><div class="txt"><span class="chapa">Estrategia</span><h2 data-letras>Trazamos</h2><p>Definimos pilares, tono de voz y calendario de contenidos.</p></div></div></section>
+    <section class="esc paso der" data-k="3"><div class="fijo"><div class="txt"><span class="chapa">Creación</span><h2 data-letras>Creamos</h2><p>Diseño, redacción y producción del contenido, siempre con tu aprobación.</p></div></div></section>
+    <section class="esc paso izq" data-k="4"><div class="fijo"><div class="txt"><span class="chapa">Análisis</span><h2 data-letras>Medimos</h2><p>Miramos los resultados y optimizamos la pauta de forma continua.</p></div></div></section>
+  </div>
+
+  <section class="esc zambullida" data-k="5" aria-hidden="true"></section>
+
+  <section id="planes" class="esc planes" data-k="6">
+    <div class="tablero">
+      <h2 data-letras>¿Cuánto querés crecer?</h2>
+      <div class="vidrio">
+        <div class="cab"><div><p class="nombre">Plan <span id="nombre" class="rollo"></span></p><p id="quien"></p></div><p class="precio"><span class="solo-lector" id="precioTxt" aria-live="polite"></span><span id="precio" aria-hidden="true"></span><small aria-hidden="true">por mes</small></p></div>
+        <div class="regla"><input id="etapa" type="range" min="0" max="4" step="0.01" value="1" aria-label="Etapa de tu marca"><div class="topes" id="topes"></div></div>
+        <div class="piezas" id="piezas" aria-hidden="true"></div>
+        <ul class="incluye" id="incluye"></ul>
+        <a class="boton oscuro" id="consultar" href="#">Consultar por este plan</a>
+      </div>
+      <details><summary>Comparar los cinco planes</summary><div class="rueda" tabindex="0" role="region" aria-label="Comparativa de planes"><table><thead><tr><th scope="col">Plan</th><th scope="col">Publicaciones</th><th scope="col">Historias</th><th scope="col">Reels</th><th scope="col">Meta Ads</th><th scope="col">Análisis</th><th scope="col">Por mes</th></tr></thead><tbody id="tabla"></tbody></table></div></details>
+      <p class="nota">Todos los planes incluyen diseño, copywriting, programación y estrategia inicial, y se adaptan a tu marca. La inversión publicitaria corre por cuenta del cliente.</p>
+    </div>
+  </section>
+
+  <section id="contacto" class="esc contacto" data-k="7">
+    <div class="cierre">
+      <h2>Hola Croma, tengo <button type="button" class="palabra" data-slot="a"></button> y quiero <button type="button" class="palabra" data-slot="b"></button></h2>
+      <p>Tocá las palabras rosas para armar tu mensaje. La llamada de diagnóstico es gratuita.</p>
+      <a class="boton claro grande" id="enviar" href="mailto:croma.marketing26@gmail.com">Enviar este mensaje</a>
+      <p class="mail"><a href="mailto:croma.marketing26@gmail.com">croma.marketing26@gmail.com</a></p>
+    </div>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
