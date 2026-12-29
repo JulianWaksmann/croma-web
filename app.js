@@ -40,7 +40,7 @@ function claves() {
   k.forEach((o, i) => { [o.hx, o.hy, o.hw, o.hh] = T[i]; o.flood = i === 5 ? 1 : 0; });
   if (m) { // En pantallas angostas la flor ocupa justo el lugar entre el titular y el texto.
     const h1 = $('.hero h1'), l2 = $('.hero .l2'), arriba = 1 - 2 * (h1.offsetTop + l2.offsetTop + l2.offsetHeight) / innerHeight, abajo = 1 - 2 * $('.pie').offsetTop / innerHeight;
-    k[0].dist = Math.max(7, 8.05 / Math.max(.4, arriba - abajo + .06)); k[0].sy = arriba - .02 - 5 / k[0].dist;
+    k[0].dist = Math.max(7, 8.05 / Math.max(.4, arriba - abajo - .03)); k[0].sy = arriba - .02 - 5 / k[0].dist;
   }
   k[7].sy = m ? -.46 : -.52; if (!m) k[0].sy = -.36;
   if (m) { [k[0].sy, .36, .3, .3, .3, 0, .57].forEach((v, i) => (k[i].sy = v)); }
@@ -54,7 +54,7 @@ $$('[data-letras]').forEach((el) => {
   el.querySelectorAll('i').forEach((i, n) => i.style.setProperty('--i', n));
   if (el.closest('.planes')) el.style.whiteSpace = 'normal';
 });
-const mira = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('ver', e.isIntersecting)), { rootMargin: '-12% 0px -12%' });
+const mira = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('ver', e.isIntersecting)), { rootMargin: '0px 0px -10%' });
 $$('h2[data-letras]').forEach((e) => mira.observe(e));
 
 /* Cambia una palabra en su lugar: la vieja sube y la nueva entra desde abajo. */
@@ -86,7 +86,7 @@ const rango = $('#etapa'), digitos = [];
 }
 let plan = -1;
 function pintarPlan() {
-  $('.regla').style.setProperty('--p', `calc(31px + (100% - 62px) * ${etapa / 4})`);
+  $('.regla').style.setProperty('--p', `calc(20px + (100% - 40px) * ${etapa / 4})`);
   const i = Math.round(etapa); if (i === plan) return; plan = i;
   const x = PLANES[i]; rodar($('#nombre'), x.n); $('#quien').textContent = x.q; $('#precioTxt').textContent = `Plan ${x.n}, ${pesos(x.p)} por mes`;
   [...String(x.p)].forEach((d, k) => (digitos[k].style.transform = `translateY(${-d * 10}%)`));
