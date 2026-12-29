@@ -16,7 +16,7 @@
 
 <header class="barra">
   <a class="marca" href="#inicio" aria-label="Croma Marketing, inicio"><span role="img" aria-label="Croma"></span></a>
-  <nav class="riel" aria-label="Secciones"><i class="guia" aria-hidden="true"></i><a href="#metodo">Método</a><a href="#planes">Planes</a><a href="#contacto">Contacto</a></nav>
+  <nav class="riel" aria-label="Secciones"><i class="guia" aria-hidden="true"></i><a href="#metodo">Método</a><a href="#servicios">Servicios</a><a href="#planes">Planes</a><a href="#contacto">Contacto</a></nav>
 </header>
 
 <main>
@@ -34,7 +34,19 @@
 
   <section class="esc zambullida" data-k="5" aria-hidden="true"></section>
 
-  <section id="planes" class="esc planes" data-k="6">
+  <section id="servicios" class="esc servicios" data-k="6">
+    <div class="escenario">
+      <h2 data-letras>Donde están tus clientes</h2>
+      <div class="ficha">
+        <button type="button" class="flecha" id="previo" aria-label="Servicio anterior"></button>
+        <div aria-live="polite" id="fichaTxt"><p class="servicio"><span id="servNombre" class="rollo"></span></p><p id="servTexto"></p></div>
+        <button type="button" class="flecha sig" id="proximo" aria-label="Servicio siguiente"></button>
+      </div>
+    </div>
+    <div id="anillo" role="group" aria-label="Servicios"></div>
+  </section>
+
+  <section id="planes" class="esc planes" data-k="7">
     <div class="tablero">
       <h2 data-letras>¿Cuánto querés crecer?</h2>
       <div class="vidrio">
@@ -45,11 +57,11 @@
         <a class="boton oscuro" id="consultar" href="#">Consultar por este plan</a>
       </div>
       <details><summary>Comparar los cinco planes</summary><div class="rueda" tabindex="0" role="region" aria-label="Comparativa de planes"><table><thead><tr><th scope="col">Plan</th><th scope="col">Publicaciones</th><th scope="col">Historias</th><th scope="col">Reels</th><th scope="col">Meta Ads</th><th scope="col">Análisis</th><th scope="col">Por mes</th></tr></thead><tbody id="tabla"></tbody></table></div></details>
-      <p class="nota">Todos los planes incluyen diseño, copywriting, programación y estrategia inicial, y se adaptan a tu marca. La inversión publicitaria corre por cuenta del cliente.</p>
+      <p class="nota">Todos los planes incluyen diseño, copywriting, programación y estrategia inicial, y se adaptan a tu marca. La inversión publicitaria corre por cuenta del cliente. ¿Querés sumar Google Ads, Mercado Ads u otro servicio? Te armamos un presupuesto a medida.</p>
     </div>
   </section>
 
-  <section id="contacto" class="esc contacto" data-k="7">
+  <section id="contacto" class="esc contacto" data-k="8">
     <div class="cierre">
       <h2>Hola Croma, tengo <button type="button" class="palabra" data-slot="a"></button> y quiero <button type="button" class="palabra" data-slot="b"></button></h2>
       <p>Tocá las palabras rosas para armar tu mensaje. La llamada de diagnóstico es gratuita.</p>

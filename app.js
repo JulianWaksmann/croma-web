@@ -32,11 +32,12 @@ function claves() {
     { ...E(2.2, 4, 1.25, .95, 0, 0), ...cam(-.08, 4.6 * d, .42, -.35, .54 * x, .5, .8, 0, 1) },
     { ...E(2.2, 4, 1.3, 1, 1, 0), ...cam(-.02, 4.8 * d, .66, .3, -.56 * x, .55, .7, 0, 1) },
     { ...E(2.2, 4, 1.45, 1, 1, 0), ...cam(.05, .5, 1.02, 0, 0, .55, 0, 0, 0) },
+    { ...E(2.2, 4, 1.2, 1, 1, 0), ...cam(-.95, m ? 13.5 : 9.6, .16, 0, 0, .42, .9, 0, 0) },
     { ...plantaPlan(), ...cam(-1.3, 7.8 * (m ? 1.15 : 1), .1, -.2 + etapaVista * .12, -.54 * x, .42, .9, 0, 0) },
     { ...E(2.1, 4, 1.15, 1, 1, 0), ...cam(m ? .5 : .75, m ? 10.5 : 8.6, .1, 0, 0, .45, 1, 1, 1) },
   ];
-  const T = m ? [[0, -.72, 1.3, .42], ...Array(4).fill([0, -.62, 1.4, .55]), [0, 0, 1, 1], [0, -.6, 1.3, .7], [0, 0, 1.3, .5]]
-    : [[-.72, -.76, .5, .36], [-.55, -.05, .75, .5], [.42, -.05, .72, .5], [-.55, -.05, .75, .5], [.42, -.05, .72, .5], [0, 0, 1, 1], [.4, -.5, .75, 1], [0, 0, .7, .5]];
+  const T = m ? [[0, -.72, 1.3, .42], ...Array(4).fill([0, -.62, 1.4, .55]), [0, 0, 1, 1], [0, -.72, 1.3, .45], [0, -.6, 1.3, .7], [0, 0, 1.3, .5]]
+    : [[-.72, -.76, .5, .36], [-.55, -.05, .75, .5], [.42, -.05, .72, .5], [-.55, -.05, .75, .5], [.42, -.05, .72, .5], [0, 0, 1, 1], [0, -.72, .6, .42], [.4, -.5, .75, 1], [0, 0, .7, .5]];
   k.forEach((o, i) => { [o.hx, o.hy, o.hw, o.hh] = T[i]; o.flood = i === 5 ? 1 : 0; });
   if (m) { // En pantallas angostas la flor ocupa justo el lugar entre el titular y el texto.
     const h1 = $('.hero h1'), l2 = $('.hero .l2'), arriba = 1 - 2 * (h1.offsetTop + l2.offsetTop + l2.offsetHeight) / innerHeight, abajo = 1 - 2 * $('.pie').offsetTop / innerHeight;
@@ -44,8 +45,9 @@ function claves() {
   }
   // El jardín queda siempre por debajo de los botones de contacto.
   const sec = $('#contacto'), acc = $('.acciones'), finY = innerHeight - sec.offsetHeight + acc.offsetTop + acc.offsetHeight;
-  k[7].sy = Math.min(m ? -.46 : -.52, 1 - 2 * (finY + 24) / innerHeight - .16); if (!m) k[0].sy = -.36;
-  if (m) { [k[0].sy, .36, .3, .3, .3, 0, .57].forEach((v, i) => (k[i].sy = v)); }
+  k[8].sy = Math.min(m ? -.46 : -.52, 1 - 2 * (finY + 24) / innerHeight - .16); if (!m) k[0].sy = -.36;
+  if (m) { [k[0].sy, .36, .3, .3, .3, 0, .04, .31].forEach((v, i) => (k[i].sy = v)); }
+  if (m) k[7].dist = 10.6 * (1 + .35 * k[7].root);
   return k;
 }
 
@@ -54,10 +56,10 @@ $$('[data-letras]').forEach((el) => {
   const t = el.textContent; if (el.tagName === 'H2') el.setAttribute('aria-label', t);
   el.innerHTML = t.split(' ').map((w) => `<span style="white-space:nowrap">${[...w].map((c) => `<span class="l" aria-hidden="true"><i>${c}</i></span>`).join('')}</span>`).join(' ');
   el.querySelectorAll('i').forEach((i, n) => i.style.setProperty('--i', n));
-  if (el.closest('.planes')) el.style.whiteSpace = 'normal';
+  if (el.closest('.planes, .servicios')) el.style.whiteSpace = 'normal';
 });
-const mira = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('ver', e.isIntersecting)), { rootMargin: '0px 0px -10%' });
-$$('h2[data-letras]').forEach((e) => mira.observe(e));
+const mira = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('ver', e.isIntersecting || quieto.matches)), { rootMargin: '0px 0px -10%' });
+$$('h2[data-letras]').forEach((e) => { e.classList.toggle('ver', quieto.matches); mira.observe(e); });
 
 /* Cambia una palabra en su lugar: la vieja sube y la nueva entra desde abajo. */
 function rodar(el, txt) {
@@ -69,7 +71,7 @@ function rodar(el, txt) {
   if (quieto.matches) { viejo.remove(); return; }
   viejo.style.position = 'absolute'; const a = n.offsetWidth; viejo.style.position = '';
   const o = { duration: 380, easing: 'cubic-bezier(.22,.8,.2,1)' };
-  el.animate([{ width: de + 'px' }, { width: a + (de - viejo.offsetWidth) + 'px' }], o);
+  if (el.id !== 'servNombre') el.animate([{ width: de + 'px' }, { width: a + (de - viejo.offsetWidth) + 'px' }], o);
   viejo.animate([{ transform: 'none' }, { transform: 'translateY(-110%)' }], { ...o, fill: 'forwards' }).finished.then(() => viejo.remove(), () => {});
   n.animate([{ transform: 'translateY(110%)' }, { transform: 'none' }], o);
 }
@@ -113,6 +115,72 @@ rango.addEventListener('keydown', (e) => {
 $('#topes').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) irA(+b.dataset.i); });
 pintarPlan();
 
+/* ---------- Servicios: un anillo que gira alrededor de la flor ---------- */
+const SERV = [
+  ['meta', 'Meta Ads', 'Campañas en Instagram y Facebook para llegar a quienes te pueden comprar.'],
+  ['google-ads', 'Google Ads', 'Anuncios que aparecen justo cuando alguien busca lo que vendés.'],
+  ['mercado-libre', 'Mercado Ads', 'Publicidad dentro de Mercado Libre para destacar tus productos.'],
+  ['tiktok', 'TikTok Ads', 'Videos cortos pensados para que dejen de scrollear.'],
+  ['instagram', 'Instagram', 'Posteos, historias y reels con la identidad de tu marca.'],
+  ['whatsapp', 'WhatsApp Business', 'Catálogo, respuestas rápidas y difusión para vender conversando.'],
+  ['google', 'SEO', 'Posicionamiento orgánico para que te encuentren en Google.'],
+  ['youtube', 'YouTube Ads', 'Anuncios en video para el público que ya mira temas como el tuyo.'],
+  ['growth', 'Growth', 'Probamos, medimos y escalamos lo que hace crecer tu negocio.'],
+  ['linkedin', 'LinkedIn Ads', 'Campañas para venderles a empresas y profesionales.'],
+  ['pinterest', 'Pinterest Ads', 'Ideas que inspiran y llevan a tu tienda.'],
+  ['google-analytics', 'Google Analytics', 'Medimos qué funciona y de dónde llegan tus clientes.'],
+];
+const NS = SERV.length, escenario = $('.escenario'), anillo = $('#anillo');
+anillo.innerHTML = SERV.map((x, i) => `<button type="button" class="logo" data-i="${i}" aria-label="${x[1]}"><img src="assets/servicios/${x[0]}.svg" alt="" draggable="false"></button>`).join('');
+const logos = [...anillo.children];
+let giro = -2, giroMeta = 0, elegido = -1, arrastre = null, pausa = 0, ultimoAvance = 0;
+const vuelta = (n) => ((n % NS) + NS) % NS;
+function mostrarServicio() {
+  const i = vuelta(Math.round(giroMeta)); if (i === elegido) return; elegido = i;
+  rodar($('#servNombre'), SERV[i][1]); $('#servTexto').textContent = SERV[i][2];
+  logos.forEach((l, k) => { l.classList.toggle('elegido', k === i); l.setAttribute('aria-pressed', k === i); });
+}
+const tocar = () => { pausa = performance.now() + 9000; };
+const girarA = (n) => { tocar(); giroMeta = n; mostrarServicio(); };
+const irALogo = (i) => { let d = vuelta(i - giroMeta); if (d > NS / 2) d -= NS; girarA(Math.round(giroMeta + d)); };
+$('#previo').addEventListener('click', () => girarA(Math.round(giroMeta) - 1));
+$('#proximo').addEventListener('click', () => girarA(Math.round(giroMeta) + 1));
+anillo.addEventListener('click', (e) => { const l = e.target.closest('.logo'); if (l && e.detail === 0) irALogo(+l.dataset.i); });
+anillo.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); girarA(Math.round(giroMeta) + d); logos[vuelta(giroMeta)].focus({ preventScroll: true }); } });
+// El arrastre sigue al dedo o al mouse, y al soltar cae en el logo más cercano.
+for (const zona of [escenario, anillo]) {
+  zona.addEventListener('pointerdown', (e) => {
+    if (e.button || e.target.closest('.flecha')) return;
+    arrastre = { id: e.pointerId, x: e.clientX, x0: e.clientX, v: 0, t: e.timeStamp, logo: e.target.closest('.logo') }; tocar(); zona.setPointerCapture(e.pointerId);
+  });
+  zona.addEventListener('pointermove', (e) => {
+    if (!arrastre || e.pointerId !== arrastre.id) return; const paso = -(e.clientX - arrastre.x) / (radio() * 2 * Math.PI / NS), dt = Math.max(1, e.timeStamp - arrastre.t);
+    if (Math.abs(e.clientX - arrastre.x0) < 6 && !arrastre.mueve) return; arrastre.mueve = true;
+    giroMeta += paso; giro += paso; arrastre.v = mezcla(arrastre.v, paso / dt, .5); arrastre.x = e.clientX; arrastre.t = e.timeStamp; mostrarServicio();
+  });
+  const soltar = (e) => {
+    if (!arrastre || e.pointerId !== arrastre.id) return; const a = arrastre; arrastre = null;
+    if (a.mueve) girarA(Math.round(giroMeta + (e.timeStamp - a.t < 80 ? lim(a.v * 220, -4, 4) : 0))); else if (a.logo && e.type === 'pointerup') irALogo(+a.logo.dataset.i);
+  };
+  zona.addEventListener('pointerup', soltar); zona.addEventListener('pointercancel', soltar);
+}
+const radio = () => Math.min(innerWidth * (angosto.matches ? .4 : .37), 580);
+function moverAnillo(ahora, s, calma) {
+  const sale = lim((q - 6) * 2.4), entra = calma ? +(q > 5.5) : lim((q - 5.6) / .38), ver = entra > 0 && sale < 1;
+  anillo.style.visibility = ver ? 'visible' : 'hidden'; if (!ver) return;
+  if (!calma && !arrastre && entra === 1 && sale === 0 && ahora > pausa && ahora - ultimoAvance > 2600 && !anillo.matches(':hover, :focus-within')) { ultimoAvance = ahora; giroMeta = Math.round(giroMeta) + 1; mostrarServicio(); }
+  if (!arrastre) giro += (giroMeta - giro) * (calma ? 1 : s * .75);
+  const R = radio(), alto = innerHeight * (angosto.matches ? .1 : .13);
+  logos.forEach((l, i) => {
+    // Nacen del centro de la flor, uno tras otro, y se cierran al pasar a los planes.
+    const p = suave(entra * 1.7 - i / NS * .7) * (1 - suave(sale)), an = (i - giro) / NS * 2 * Math.PI + (1 - p) * 1.6, z = Math.cos(an), cerca = Math.max(0, 1 - Math.abs(vuelta(i - giro + NS / 2) - NS / 2));
+    const x = Math.sin(an) * R * p, y = (z * alto + innerHeight * .03) * p - (1 - p) * innerHeight * .06, e = (.6 + .2 * (z + 1) + .22 * cerca) * p;
+    l.style.transform = `translate(-50%,-50%) translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${Math.max(.001, e).toFixed(3)})`;
+    l.style.zIndex = z >= 0 ? 3 + Math.round(z * 5) : 0; l.style.opacity = lim(p * 2);
+  });
+}
+mostrarServicio();
+
 /* ---------- Mensaje de contacto ---------- */
 const PAL = { a: ['una tienda', 'un café', 'un estudio', 'una marca nueva'], b: ['vender más', 'que me conozcan', 'verme mejor', 'que vuelvan'] }, idx = { a: 0, b: 0 };
 function mensaje() {
@@ -132,12 +200,12 @@ $('.riel').addEventListener('pointerleave', () => guiar(activo));
 /* ---------- Película: el scroll es la línea de tiempo ---------- */
 const VINO = [.439, .129, .224], ROSA = [1, .871, .949], TINTA = [1, .835, .9];
 const escenas = $$('.esc'); let centros = [];
-const medir = () => { centros = escenas.map((e) => { const r = e.getBoundingClientRect(), y = r.top + scrollY; return e.classList.contains('planes') ? [y + innerHeight * .42, y + r.height - innerHeight * .4] : [y + r.height / 2, y + r.height / 2]; }); centros[7] = [centros[7][0] - innerHeight * .1, 1e9]; };
+const medir = () => { centros = escenas.map((e) => { const r = e.getBoundingClientRect(), y = r.top + scrollY; return e.classList.contains('servicios') ? [y + innerHeight / 2, y + r.height - innerHeight / 2] : e.classList.contains('planes') ? [y + innerHeight * .42, y + r.height - innerHeight * .4] : [y + r.height / 2, y + r.height / 2]; }); centros[8] = [centros[8][0] - innerHeight * .1, 1e9]; };
 new ResizeObserver(medir).observe(document.body); addEventListener('resize', medir); medir();
 function posicion() {
   const y = scrollY + innerHeight / 2; if (y <= centros[0][1]) return 0;
-  for (let i = 0; i < centros.length; i++) { if (y <= centros[i][1] && y >= centros[i][0]) return i; if (i < 7 && y < centros[i + 1][0]) return i + (y - centros[i][1]) / (centros[i + 1][0] - centros[i][1]); }
-  return 7;
+  for (let i = 0; i < centros.length; i++) { if (y <= centros[i][1] && y >= centros[i][0]) return i; if (i < 8 && y < centros[i + 1][0]) return i + (y - centros[i][1]) / (centros[i + 1][0] - centros[i][1]); }
+  return 8;
 }
 let render = null; try { render = crearFlor($('#escena')); } catch (e) { console.error(e); }
 let q = posicion(), px = 0, pz = 9, tx = 0, tz = 9, mx = 0, my = 0, gx = 0, gy = 0, antes = 0, ini = 0, tema = '';
@@ -148,7 +216,7 @@ function cuadro(ahora) {
   const calma = quieto.matches, s = calma ? 1 : 1 - Math.exp(-dt / 130), t = calma ? 0 : ahora / 1000;
   q += (posicion() - q) * s; etapaVista += (etapa - etapaVista) * (calma ? 1 : 1 - Math.exp(-dt / 150));
   px += (tx - px) * s * .6; pz += (tz - pz) * s * .6; mx += (gx - mx) * s * .5; my += (gy - my) * s * .5;
-  const K = claves(), i = Math.min(6, Math.floor(q)), f = suave((q - i - .1) / .8), e = mezclar(K[i], K[i + 1], f);
+  const K = claves(), i = Math.min(7, Math.floor(q)), f = suave((q - i - .1) / .8), e = mezclar(K[i], K[i + 1], f);
   if (i === 4) { e.dist = Math.exp(mezcla(Math.log(K[4].dist), Math.log(K[5].dist), f)); }
   if (i === 5) { e.dist = mezcla(K[5].dist, K[6].dist, Math.pow(f, 1.6)); }
   // Apertura: las palabras se separan y la planta crece en el hueco.
@@ -162,7 +230,8 @@ function cuadro(ahora) {
   const nt = n > .5 ? '#fff' : '#702139'; if (nt !== tema) { tema = nt; raiz.setProperty('--tinta', nt); }
   e.px = px; e.pz = pz; e.spin = calma ? .4 : t * .06 + q * .9; e.yaw += mx * .16 * (i === 5 || i === 4 ? 1 - f * .8 : 1); e.pitch += -my * .05 + .02;
   if (render) render(e, t);
-  const o = q < .6 ? null : q < 5.4 ? enlaces[0] : q < 6.5 ? enlaces[1] : enlaces[2]; if (o !== activo) { activo = o; if (!$('.riel:hover')) guiar(o); }
+  moverAnillo(ahora, s, calma);
+  const o = q < .6 ? null : q < 5.4 ? enlaces[0] : q < 6.5 ? enlaces[1] : q < 7.5 ? enlaces[2] : enlaces[3]; if (o !== activo) { activo = o; if (!$('.riel:hover')) guiar(o); }
   requestAnimationFrame(cuadro);
 }
 document.fonts.ready.then(() => { medir(); $$('.hero [data-letras]').forEach((e) => e.classList.add('ver')); requestAnimationFrame(cuadro); });
