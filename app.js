@@ -14,17 +14,21 @@ const PLANES = [
   { n: 'Vivero', p: 160000, q: consol, c: [4, 2, 2], an: true, x: ['Flexibilidad de formatos', 'Planificación de contenido'] },
   { n: 'Florecer', p: 180000, q: consol, c: [6, 3, 3], an: true, x: ['Flexibilidad de formatos', 'Planificación de contenido'] },
   { n: 'Raíz', p: 200000, q: 'Gestión integral del ecosistema digital.', c: [8, 4, 3], an: true, x: ['Calendario de contenidos', 'Dirección creativa'] },
-];
+  { n: 'Enterprise', p: 0, q: 'Para empresas que necesitan un plan propio.', c: null, an: true, x: ['Elegís los servicios que necesitás', 'Presupuesto según tus objetivos'] }, // sin precio: a medida
+], ULT = PLANES.length - 1;
 const pesos = (n) => '$' + String(n).replace(/\B(?=(\d{3})+$)/g, lang === 'en' ? ',' : '.');
-const nombrePlan = (x) => (lang === 'en' ? `${t(x.n)} plan` : `Plan ${x.n}`), alMes = (x) => `${nombrePlan(x)}, ${pesos(x.p)} ${t('por mes')}`;
+// El precio que vale es el de pesos; el de dólares es una referencia al blue (venta) y aparece solo si la API responde.
+let blue = null;
+const dolares = (x) => (blue && x.p ? `≈ US$${lang === 'en' ? '' : ' '}${Math.round(x.p / blue.venta)}` : '');
+const nombrePlan = (x) => (lang === 'en' ? `${t(x.n)} plan` : `Plan ${x.n}`), alMes = (x) => (x.p ? `${nombrePlan(x)}, ${pesos(x.p)} ${t('por mes')}${blue ? ', ' + dolares(x) : ''}` : `${nombrePlan(x)}, ${t('a medida')}`);
 registrar();
 
 /* ---------- Estados de la planta ---------- */
 const E = (h, leaf, fs, open, color, root) => ({ h, leaf, fs, open, color, root });
-const ETAPAS = [E(.52, 2, 0, 0, 0, 0), E(1.5, 3, .82, 0, .12, 0), E(1.85, 4, .95, .46, .5, 0), E(2.15, 4, 1.12, 1, 1, 0), E(2.3, 4, 1.22, 1, 1, 1)];
+const ETAPAS = [E(.52, 2, 0, 0, 0, 0), E(1.5, 3, .82, 0, .12, 0), E(1.85, 4, .95, .46, .5, 0), E(2.15, 4, 1.12, 1, 1, 0), E(2.3, 4, 1.22, 1, 1, 1), E(2.3, 4, 1.22, 1, 1, 0)];
 const mezclar = (a, b, t) => { const o = {}; for (const k in a) o[k] = mezcla(a[k], b[k], t); return o; };
 let etapa = 1, etapaVista = 1;
-const plantaPlan = () => { const i = Math.min(3, Math.floor(etapaVista)); return mezclar(ETAPAS[i], ETAPAS[i + 1], suave(etapaVista - i)); };
+const plantaPlan = () => { const i = Math.min(ULT - 1, Math.floor(etapaVista)); return mezclar(ETAPAS[i], ETAPAS[i + 1], suave(etapaVista - i)); };
 const cam = (ty, dist, pitch, yaw, sx, tilt, field, garden, noche) => ({ ty, dist, pitch, yaw, sx, sy: 0, tilt, field, garden, noche });
 function claves() {
   const m = angosto.matches, d = m ? 1.32 : 1, x = m ? 0 : 1, H = m ? .2 : 0;
@@ -36,7 +40,7 @@ function claves() {
     { ...E(2.2, 4, 1.3, 1, 1, 0), ...cam(-.02, 4.8 * d, .66, .3, -.56 * x, .55, .7, 0, 1) },
     { ...E(2.2, 4, 1.45, 1, 1, 0), ...cam(.05, .5, 1.02, 0, 0, .55, 0, 0, 0) },
     { ...E(2.2, 4, 1.2, 1, 1, 0), ...cam(-.95, m ? 13.5 : 9.6, .16, 0, 0, .42, .9, 0, 0) },
-    { ...plantaPlan(), ...cam(-1.3, 7.8 * (m ? 1.15 : 1), .1, -.2 + etapaVista * .12, -.54 * x, .42, .9, 0, 0) },
+    { ...plantaPlan(), ...cam(-1.3, 7.8 * (m ? 1.15 : 1), .1, -.2 + etapaVista * .12, -.54 * x, .42, .9, suave(etapaVista - 4), 0) }, // Enterprise: la flor se vuelve jardín
     { ...E(2.1, 4, 1.15, 1, 1, 0), ...cam(m ? .5 : .75, m ? 10.5 : 8.6, .1, 0, 0, .45, 1, 1, 1) },
   ];
   const T = m ? [[0, -.72, 1.3, .42], ...Array(4).fill([0, -.62, 1.4, .55]), [0, 0, 1, 1], [0, -.72, 1.3, .45], [0, -.6, 1.3, .7], [0, 0, 1.3, .5]]
@@ -44,13 +48,14 @@ function claves() {
   k.forEach((o, i) => { [o.hx, o.hy, o.hw, o.hh] = T[i]; o.flood = i === 5 ? 1 : 0; });
   if (m) { // En pantallas angostas la flor ocupa justo el lugar entre el titular y el texto.
     const h1 = $('.hero h1'), l2 = $('.hero .l2'), arriba = 1 - 2 * (h1.offsetTop + l2.offsetTop + l2.offsetHeight) / innerHeight, abajo = 1 - 2 * $('.pie').offsetTop / innerHeight;
-    k[0].dist = Math.max(7, 8.05 / Math.max(.4, arriba - abajo - .03)); k[0].sy = arriba - .02 - 5 / k[0].dist;
+    k[0].dist = Math.max(7, 8.05 / Math.max(.4, arriba - abajo - .03)); k[0].sy = arriba - .02 - 5 / k[0].dist; k[0].sx = .03;
   }
   // El jardín queda siempre por debajo de los botones de contacto.
   const sec = $('#contacto'), acc = $('.acciones'), finY = innerHeight - sec.offsetHeight + acc.offsetTop + acc.offsetHeight;
   k[8].sy = Math.min(m ? -.46 : -.52, 1 - 2 * (finY + 24) / innerHeight - .16); if (!m) k[0].sy = -.36;
   if (m) { [k[0].sy, .36, .3, .3, .3, 0, .04, .31].forEach((v, i) => (k[i].sy = v)); }
   if (m) k[7].dist = 10.6 * (1 + .35 * k[7].root);
+  const j = k[7].garden; k[7].dist *= 1 + (m ? .3 : .5) * j; k[7].sy -= (m ? .06 : .3) * j; // el jardín entra debajo del título
   return k;
 }
 
@@ -94,19 +99,21 @@ const rango = $('#etapa'), digitos = [];
 function pintarTabla() {
   $('#miles').textContent = lang === 'en' ? ',' : '.';
   $('#topes').innerHTML = PLANES.map((x, i) => `<button type="button" data-i="${i}">${t(x.n)}</button>`).join('');
-  $('#tabla').innerHTML = PLANES.map((x) => `<tr><th scope="row">${t(x.n)}</th>${x.c.map((v) => `<td>${v}</td>`).join('')}<td>${t('Sí')}</td><td>${t(x.an ? 'Sí' : 'No')}</td><td>${pesos(x.p)}</td></tr>`).join('');
+  $('#tabla').innerHTML = PLANES.map((x) => `<tr><th scope="row">${t(x.n)}</th>${(x.c || Array(3).fill(t('A medida'))).map((v) => `<td>${v}</td>`).join('')}<td>${t('Sí')}</td><td>${t(x.an ? 'Sí' : 'No')}</td><td>${x.p ? pesos(x.p) : t('A medida')}${blue && x.p ? `<small>${dolares(x)}</small>` : ''}</td></tr>`).join('');
 }
 let plan = -1;
 function pintarPlan() {
-  $('.regla').style.setProperty('--p', `calc(20px + (100% - 40px) * ${etapa / 4})`);
+  $('.regla').style.setProperty('--p', `calc(20px + (100% - 40px) * ${etapa / ULT})`);
   const i = Math.round(etapa); if (i === plan) return; plan = i;
   const x = PLANES[i]; rodar($('#nombre'), lang === 'en' ? nombrePlan(x) : x.n); $('#quien').textContent = t(x.q); $('#precioTxt').textContent = alMes(x);
-  [...String(x.p)].forEach((d, k) => (digitos[k].style.transform = `translateY(${-d * 10}%)`));
-  $$('.grupo').forEach((g, k) => { g.querySelectorAll('.pz').forEach((z, n) => z.classList.toggle('si', n < x.c[k])); g.lastElementChild.textContent = x.c[k] + ' ' + t(k === 0 ? 'publicaciones' : k === 1 ? 'historias' : x.c[k] === 1 ? 'reel' : 'reels'); });
+  $('.precio').classList.toggle('amedida', !x.p); rodar($('#usd'), x.p ? dolares(x) : t('según tu proyecto'));
+  if (x.p) [...String(x.p)].forEach((d, k) => (digitos[k].style.transform = `translateY(${-d * 10}%)`));
+  $$('.grupo').forEach((g, k) => { g.querySelectorAll('.pz').forEach((z, n) => z.classList.toggle('si', !x.c || n < x.c[k])); const que = t(k === 0 ? 'publicaciones' : k === 1 ? 'historias' : x.c && x.c[k] === 1 ? 'reel' : 'reels'); g.lastElementChild.textContent = x.c ? `${x.c[k]} ${que}` : lang === 'en' ? `custom ${que}` : `${que} a medida`; });
   $('#incluye').innerHTML = `<li class="solo-lector">${$$('.grupo p').map((e) => e.textContent).join(', ')}</li><li>${t('Posicionamiento en Meta Ads')}</li><li class="${x.an ? '' : 'no'}">${t(x.an ? 'Análisis y optimización' : 'Sin análisis de resultados')}</li>` + x.x.map((v) => `<li>${t(v)}</li>`).join('');
   $$('.topes button').forEach((b, k) => b.setAttribute('aria-pressed', k === i));
   rango.setAttribute('aria-valuetext', alMes(x));
-  $('#consultar').href = `mailto:${MAIL}?subject=${encodeURIComponent(lang === 'en' ? `About the ${nombrePlan(x)} (${x.n})` : 'Consulta por el Plan ' + x.n)}&body=${encodeURIComponent(lang === 'en' ? `Hi Croma, I'm interested in the ${nombrePlan(x)} (${x.n}). Can we schedule a consultation call?` : `Hola Croma, me interesa el Plan ${x.n}. ¿Coordinamos una llamada de diagnóstico?`)}`;
+  const original = t(x.n) === x.n ? '' : ` (${x.n})`;
+  $('#consultar').href = `mailto:${MAIL}?subject=${encodeURIComponent(lang === 'en' ? `About the ${nombrePlan(x)}${original}` : 'Consulta por el Plan ' + x.n)}&body=${encodeURIComponent(lang === 'en' ? `Hi Croma, I'm interested in the ${nombrePlan(x)}${original}. Can we schedule a consultation call?` : `Hola Croma, me interesa el Plan ${x.n}. ¿Coordinamos una llamada de diagnóstico?`)}`;
 }
 let viaje = 0;
 function irA(i) {
@@ -117,11 +124,20 @@ function irA(i) {
 rango.addEventListener('input', () => { cancelAnimationFrame(viaje); etapa = +rango.value; pintarPlan(); });
 rango.addEventListener('change', () => irA(Math.round(etapa)));
 rango.addEventListener('keydown', (e) => {
-  const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key], f = { Home: 0, End: 4 }[e.key];
-  if (d === undefined && f === undefined) return; e.preventDefault(); irA(f ?? lim(plan + d, 0, 4));
+  const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key], f = { Home: 0, End: ULT }[e.key];
+  if (d === undefined && f === undefined) return; e.preventDefault(); irA(f ?? lim(plan + d, 0, ULT));
 });
 $('#topes').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) irA(+b.dataset.i); });
 pintarTabla(); pintarPlan();
+function pintarCambio() {
+  const p = $('#cambio'); p.hidden = !blue; if (!blue) return;
+  const f = new Date(blue.fechaActualizacion).toLocaleDateString(lang === 'en' ? 'en-US' : 'es-AR', { day: 'numeric', month: 'long', timeZone: 'America/Argentina/Buenos_Aires' });
+  p.textContent = lang === 'en' ? `Prices are set in Argentine pesos (ARS). The US dollar amount is for reference: ${pesos(blue.venta)} per dollar, ${f}.` : `El precio que vale es el de pesos. El valor en dólares es de referencia: ${pesos(blue.venta)} por dólar, ${f}.`;
+}
+fetch('https://dolarapi.com/v1/dolares/blue', { signal: AbortSignal.timeout?.(8000), referrerPolicy: 'no-referrer' }).then((r) => (r.ok ? r.json() : null)).then((d) => {
+  if (!(d && Number.isFinite(d.venta) && d.venta > 0 && !isNaN(new Date(d.fechaActualizacion)))) return;
+  blue = { venta: Math.round(d.venta), fechaActualizacion: d.fechaActualizacion }; pintarTabla(); plan = -1; pintarPlan(); pintarCambio(); medir();
+}).catch(() => {}); // Sin cotización quedan solo los pesos.
 
 /* ---------- Servicios: un anillo que gira alrededor de la flor ---------- */
 const SERV = [
@@ -209,10 +225,10 @@ $('.riel').addEventListener('pointerleave', () => guiar(activo));
 const CIERRE = 1250; let cambios = 0, cambioT0 = -1e9, turno = 0;
 const botones = $$('.idioma button'), gota = $('.gota');
 const marcarIdioma = () => { botones.forEach((b) => b.setAttribute('aria-pressed', b.lang === lang)); $('.idioma').dataset.l = lang; };
-const visibles = () => [...cajas(), ...$$('#quien, #servTexto, .grupo p, #incluye li, .topes button, #tabla td, #tabla th')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < innerHeight; });
+const visibles = () => [...cajas(), ...$$('#quien, #usd, #cambio, #servTexto, .grupo p, #incluye li, .topes button, #tabla td, #tabla th')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && r.bottom > 0 && r.top < innerHeight; });
 function traducir() {
   reescribir(); titulares.forEach(([el, es]) => armarLetras(el, t(es)));
-  pintarTabla(); plan = -1; pintarPlan(); elegido = -1; mostrarServicio(); mensaje(); medir(); if (activo) guiar(activo);
+  pintarTabla(); plan = -1; pintarPlan(); pintarCambio(); elegido = -1; mostrarServicio(); mensaje(); medir(); if (activo) guiar(activo);
 }
 function cambiarIdioma(l) {
   if (l === lang) return; const yo = ++turno; fijar(l); marcarIdioma();
@@ -258,7 +274,7 @@ function cuadro(ahora) {
   // Apertura: las palabras se separan y la planta crece en el hueco.
   const a = calma ? 1 : suave((ahora - ini - 350) / 2300), hero = lim(1 - q * 1.6);
   if (q < 1) { e.h *= mezcla(.12, 1, a); e.fs *= suave(a * 1.4 - .3); e.open *= suave(a * 1.8 - .8); e.leaf *= a; }
-  if (hero > 0) { const en = lang === 'en', g = (angosto.matches ? (en ? .05 : .1) : en ? .17 : .19) * innerWidth * suave(a * 1.3) * mezcla(1.5, 1, hero); pal[0].style.transform = `translate(${-g * (angosto.matches || en ? 1 : .8)}px,${-q * 40}vh)`; pal[1].style.transform = `translate(${g * (angosto.matches || en ? 1 : 1.3)}px,${-q * 40}vh)`; }
+  if (hero > 0) { const en = lang === 'en', g = (angosto.matches ? .5 * (1 - hero) : (en ? .17 : .19) * suave(a * 1.3) * mezcla(1.5, 1, hero)) * innerWidth; pal[0].style.transform = `translate(${-g * (angosto.matches || en ? 1 : .8)}px,${-q * 40}vh)`; pal[1].style.transform = `translate(${g * (angosto.matches || en ? 1 : 1.3)}px,${-q * 40}vh)`; }
   textos.forEach((el, j) => (el.style.opacity = calma ? 1 : lim(1 - (Math.abs(q - j - 1) - .3) / .2)));
   const n = suave((e.noche - .32) / .36);
   const base = VINO.map((v, k) => mezcla(ROSA[k], v, n)); e.base = base; e.ink = TINTA.map((v, k) => mezcla(VINO[k], v, n));

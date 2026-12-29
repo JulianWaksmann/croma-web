@@ -51,13 +51,14 @@
     <div class="tablero">
       <h2 data-letras>¿Cuánto querés crecer?</h2>
       <div class="vidrio">
-        <div class="cab"><div><p class="nombre">Plan <span id="nombre" class="rollo"></span></p><p id="quien"></p></div><p class="precio"><span class="solo-lector" id="precioTxt" aria-live="polite"></span><span id="precio" aria-hidden="true"></span><small aria-hidden="true">por mes</small></p></div>
-        <div class="regla"><input id="etapa" type="range" min="0" max="4" step="0.01" value="1" aria-label="Etapa de tu marca"><div class="topes" id="topes"></div></div>
+        <div class="cab"><div><p class="nombre">Plan <span id="nombre" class="rollo"></span></p><p id="quien"></p></div><p class="precio"><span class="solo-lector" id="precioTxt" aria-live="polite"></span><span class="cifra" aria-hidden="true"><span id="precio"></span><span id="medida">A medida</span></span><small class="mes" aria-hidden="true">por mes</small><small id="usd" class="rollo" aria-hidden="true"></small></p></div>
+        <div class="regla"><input id="etapa" type="range" min="0" max="5" step="0.01" value="1" aria-label="Etapa de tu marca"><div class="topes" id="topes"></div></div>
         <div class="piezas" id="piezas" aria-hidden="true"></div>
         <ul class="incluye" id="incluye"></ul>
         <a class="boton oscuro" id="consultar" href="#">Consultar por este plan</a>
       </div>
-      <details><summary>Comparar los cinco planes</summary><div class="rueda" tabindex="0" role="region" aria-label="Comparativa de planes"><table><thead><tr><th scope="col">Plan</th><th scope="col">Publicaciones</th><th scope="col">Historias</th><th scope="col">Reels</th><th scope="col">Meta Ads</th><th scope="col">Análisis</th><th scope="col">Por mes</th></tr></thead><tbody id="tabla"></tbody></table></div></details>
+      <p class="cambio" id="cambio" hidden></p>
+      <details><summary>Comparar los seis planes</summary><div class="rueda" tabindex="0" role="region" aria-label="Comparativa de planes"><table><thead><tr><th scope="col">Plan</th><th scope="col">Publicaciones</th><th scope="col">Historias</th><th scope="col">Reels</th><th scope="col">Meta Ads</th><th scope="col">Análisis</th><th scope="col">Por mes</th></tr></thead><tbody id="tabla"></tbody></table></div></details>
       <p class="nota">Todos los planes incluyen diseño, copywriting, programación y estrategia inicial, y se adaptan a tu marca. La inversión publicitaria corre por cuenta del cliente. ¿Querés sumar Google Ads, Mercado Ads u otro servicio? Te armamos un presupuesto a medida.</p>
     </div>
   </section>
