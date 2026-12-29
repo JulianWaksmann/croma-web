@@ -42,7 +42,9 @@ function claves() {
     const h1 = $('.hero h1'), l2 = $('.hero .l2'), arriba = 1 - 2 * (h1.offsetTop + l2.offsetTop + l2.offsetHeight) / innerHeight, abajo = 1 - 2 * $('.pie').offsetTop / innerHeight;
     k[0].dist = Math.max(7, 8.05 / Math.max(.4, arriba - abajo - .03)); k[0].sy = arriba - .02 - 5 / k[0].dist;
   }
-  k[7].sy = m ? -.46 : -.52; if (!m) k[0].sy = -.36;
+  // El jardín queda siempre por debajo de los botones de contacto.
+  const sec = $('#contacto'), acc = $('.acciones'), finY = innerHeight - sec.offsetHeight + acc.offsetTop + acc.offsetHeight;
+  k[7].sy = Math.min(m ? -.46 : -.52, 1 - 2 * (finY + 24) / innerHeight - .16); if (!m) k[0].sy = -.36;
   if (m) { [k[0].sy, .36, .3, .3, .3, 0, .57].forEach((v, i) => (k[i].sy = v)); }
   return k;
 }
